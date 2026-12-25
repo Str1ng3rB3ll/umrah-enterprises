@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a1a44">
+<title>Umrah Enterprises</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  /* Dunkelblau mit hellem Gold */
+  :root { color-scheme: dark }
+  body { margin:0 auto; max-width:34rem; padding:1rem; background:#0a1a44; color:#eef1fb; font-family:system-ui,sans-serif }
+  h1 { color:#e6c56e }
+  article { background:#142a66; border:1px solid #2c4696; border-radius:1rem; padding:1rem; margin:1rem 0 }
+  h2 { margin:0 }
+  a { display:block; text-align:center; background:#e6c56e; color:#0a1a44; border-radius:.7rem; padding:.8rem; margin-top:.6rem; font-weight:700; text-decoration:none }
+</style>
+</head>
+<body>
+<h1>🕋 Umrah Enterprises</h1>
+<p id="status">Lade Flüge …</p>
+<div id="liste"></div>
+<p><small>Preise ändern sich. Gepäck, Umstieg und Visum vor dem Buchen prüfen.</small></p>
+<script>
+// Liest deals.json direkt aus dem GitHub-Projekt
+const nutzer = location.hostname.split('.')[0];
+const projekt = location.pathname.split('/')[1];
+const quelle = `https://raw.githubusercontent.com/${nutzer}/${projekt}/main/deals.json?t=${Date.now()}`;
+const datum = d => new Date(d).toLocaleDateString('de-DE');
+function el(art, text, ort) {
+  const e = document.createElement(art);
+  e.textContent = text;
+  ort.appendChild(e);
+  return e;
+}
+// Eine Karte mit beiden Flügen und Knöpfen
+function karte(x, titel) {
+  const k = el('article', '', document.getElementById('liste'));
+  el('small', titel, k);
+  el('h2', `${x.preis} € · ${x.tage} Tage`, k);
+  el('p', `Berlin → Jeddah, ${datum(x.hin)}: ${x.hin_info}`, k);
+  el('a', '✈️ Zum Hinflug', k).href = x.hin_link;
+  el('p', `Medina → Berlin, ${datum(x.zurueck)}: ${x.rueck_info}`, k);
+  el('a', '✈️ Zum Rückflug', k).href = x.rueck_link;
+}
+fetch(quelle).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  document.getElementById('status').textContent =
+    (d.geprueft ? 'Zuletzt gesucht: ' + new Date(d.geprueft).toLocaleString('de-DE') : 'Noch nicht gesucht') +
+    (d.deals.length ? '' : '. Noch nichts bis 500 €.');
+  d.deals.sort((a, b) => a.preis - b.preis).forEach(x => karte(x, 'Angebot'));
+  if (d.bester && !d.deals.some(x => x.id === d.bester.id))
+    karte(d.bester, 'Günstigster Fund, Stand ' + datum(d.bester.gefunden));
+}).catch(() => {
+  document.getElementById('status').textContent = 'Noch keine Daten. Starte die Suche in GitHub unter "Actions".';
+});
+</script>
+</body>
+</html>
