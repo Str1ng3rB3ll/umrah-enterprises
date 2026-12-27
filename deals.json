@@ -2,9 +2,16 @@
  "deals": [],
  "heute": {
   "datum": "2026-12-27",
-  "suchen": 1,
+  "suchen": 2,
   "limit": 4
  },
- "nr": 5,
- "geprueft": "2026-12-27T06:33:16.236219+00:00"
+ "nr": 6,
+ "geprueft": "2026-12-27T13:11:08.739178+00:00",
+ "verlauf": {
+  "2027-01-04": {
+   "am": "2026-12-27T13:11:08.739164+00:00",
+   "zurueck": "2027-01-25",
+   "ergebnis": "Kein Direktflug nach Jeddah gefunden"
+  }
+ }
 }
