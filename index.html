@@ -15,12 +15,17 @@
   article { background:#142a66; border:1px solid #2c4696; border-radius:1rem; padding:1rem; margin:1rem 0 }
   h2 { margin:0 }
   a { display:block; text-align:center; background:#e6c56e; color:#0a1a44; border-radius:.7rem; padding:.8rem; margin-top:.6rem; font-weight:700; text-decoration:none }
+  details { background:#142a66; border:1px solid #2c4696; border-radius:1rem; padding:1rem; margin:1rem 0 }
+  summary { font-weight:700 }
 </style>
 </head>
 <body>
 <h1>🕋 Umrah Enterprises</h1>
 <p id="status">Lade Flüge …</p>
 <div id="liste"></div>
+<details id="verlauf" hidden open>
+  <summary>Zuletzt geprüft</summary>
+</details>
 <p><small>Preise ändern sich. Gepäck, Umstieg und Visum vor dem Buchen prüfen.</small></p>
 <script>
 // Liest deals.json direkt aus dem GitHub-Projekt
@@ -51,6 +56,12 @@ fetch(quelle).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   d.deals.sort((a, b) => a.preis - b.preis).forEach(x => karte(x, 'Angebot'));
   if (d.bester && !d.deals.some(x => x.id === d.bester.id))
     karte(d.bester, 'Günstigster Fund, Stand ' + datum(d.bester.gefunden));
+  // Die 8 neuesten Prüfungen mit Ergebnis oder Grund
+  const v = Object.entries(d.verlauf || {}).sort((a, b) => b[1].am.localeCompare(a[1].am)).slice(0, 8);
+  const box = document.getElementById('verlauf');
+  box.hidden = !v.length;
+  const mitTag = t => new Date(t).toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit'});
+  v.forEach(([hin, x]) => el('p', `${mitTag(hin)} bis ${mitTag(x.zurueck)}: ${x.ergebnis}`, box));
 }).catch(() => {
   document.getElementById('status').textContent = 'Noch keine Daten. Starte die Suche in GitHub unter "Actions".';
 });
